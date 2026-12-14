@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),redirect=location.origin+location.pathna
 $('redirect').textContent=redirect;
 const enc=s=>btoa(String.fromCharCode(...new Uint8Array(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))}
-let token=sessionStorage.getItem('cr_token'),client=localStorage.getItem('cr_client')||'';
+let token=sessionStorage.getItem('cr_token'),client=localStorage.getItem('cr_client')||'570473627b04463ba3738d8967f708af';
 $('client').value=client;
 $('connect').onclick=async()=>{client=$('client').value.trim();if(!client)return alert('Bitte Client ID eingeben');localStorage.setItem('cr_client',client);const v=enc(crypto.getRandomValues(new Uint8Array(32)));sessionStorage.setItem('cr_verifier',v);const state=enc(crypto.getRandomValues(new Uint8Array(16)));sessionStorage.setItem('cr_state',state);const challenge=enc(await sha(v));location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:client,response_type:'code',redirect_uri:redirect,code_challenge_method:'S256',code_challenge:challenge,state,scope:'playlist-read-private playlist-read-collaborative'});};
 async function api(url){const r=await fetch(url,{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error('Spotify HTTP '+r.status);return r.json()}
