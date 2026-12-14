@@ -44,7 +44,7 @@ export default {
       const stops=points.filter(p=>is27?/lüftenegger|lueftenegger/i.test(p.name||""):/universit|jku/i.test(p.name||"") && /linz|jku/i.test(p.name||""));
       if(is27&&debug)return new Response(JSON.stringify({status:"debug",rawStopFinder:search?.stopFinder,rawKeys:Object.keys(search||{}),points:points.map(p=>({name:p.name,id:p.ref?.id||p.id,ref:p.ref})),matched:stops.map(p=>({name:p.name,id:p.ref?.id||p.id}))}),{headers});
       if (!stops.length) throw Error(is27?"Haltestelle Lüfteneggerstraße nicht gefunden":"Haltestelle Universität nicht gefunden");
-      output.stop=is27?"Linz, Lüfteneggerstraße → Taubenmarkt":"Linz/Donau, JKU | Universität";
+      output.stop=is27?"Linz, Lüfteneggerstraße · 27 → Chemiepark / 26 → Stadion":"Linz/Donau, JKU | Universität";
       // Regionalbussteige liegen neben der Straßenbahn-Endhaltestelle und
       // können im EFA-System eigene Haltestellen-IDs besitzen.
       const ids=[...new Set([...(is27?["60502230"]:[]),...stops.map(p=>p.ref?.id||p.id)].filter(Boolean))].slice(0,10);
@@ -59,7 +59,7 @@ export default {
           if (!time) continue;
           const number=String(line.number||"");
           const destination=line.direction||"";
-          if(is27&&number!=="27")continue;
+          if(is27&&!((number==="27"&&/chemiepark/i.test(destination))||(number==="26"&&/stadion/i.test(destination))))continue;
           const key=number+"|"+destination+"|"+time;
           if(seen.has(key))continue;
           seen.add(key);
