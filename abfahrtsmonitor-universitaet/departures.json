@@ -1,6 +1,253 @@
 {
-  "status": "error",
-  "error": "Erster Datenabruf steht noch aus",
-  "updated_at": null,
-  "departures": []
+  "updated_at": "2026-12-14T13:14:05.286596+00:00",
+  "source": "LINZ AG EFA",
+  "stop": "Linz/Donau, JKU I Universität",
+  "departures": [
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T14:16:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "1",
+      "destination": "Auwiesen",
+      "time": "2026-12-14T14:21:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T14:26:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "1",
+      "destination": "Auwiesen",
+      "time": "2026-12-14T14:31:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T14:36:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "1",
+      "destination": "Auwiesen",
+      "time": "2026-12-14T14:41:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T14:45:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "1",
+      "destination": "Auwiesen",
+      "time": "2026-12-14T14:48:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T14:52:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "1",
+      "destination": "Auwiesen",
+      "time": "2026-12-14T14:56:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T15:00:00+01:00",
+      "kind": "bus",
+      "realtime": false
+    },
+    {
+      "line": "1",
+      "destination": "Auwiesen",
+      "time": "2026-12-14T15:03:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T15:07:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "1",
+      "destination": "Auwiesen",
+      "time": "2026-12-14T15:11:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T15:15:00+01:00",
+      "kind": "bus",
+      "realtime": false
+    },
+    {
+      "line": "1",
+      "destination": "Auwiesen",
+      "time": "2026-12-14T15:18:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T15:22:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "1",
+      "destination": "Auwiesen",
+      "time": "2026-12-14T15:26:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T15:30:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "1",
+      "destination": "Auwiesen",
+      "time": "2026-12-14T15:33:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T15:37:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "1",
+      "destination": "Auwiesen",
+      "time": "2026-12-14T15:41:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T15:45:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "1",
+      "destination": "Auwiesen",
+      "time": "2026-12-14T15:48:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T15:52:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "1",
+      "destination": "Auwiesen",
+      "time": "2026-12-14T15:56:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T16:00:00+01:00",
+      "kind": "bus",
+      "realtime": false
+    },
+    {
+      "line": "1",
+      "destination": "Auwiesen",
+      "time": "2026-12-14T16:03:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T16:07:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "1",
+      "destination": "Auwiesen",
+      "time": "2026-12-14T16:11:00+01:00",
+      "kind": "bus",
+      "realtime": true
+    },
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T16:15:00+01:00",
+      "kind": "bus",
+      "realtime": false
+    },
+    {
+      "line": "1",
+      "destination": "Auwiesen",
+      "time": "2026-12-14T16:18:00+01:00",
+      "kind": "bus",
+      "realtime": false
+    },
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T16:22:00+01:00",
+      "kind": "bus",
+      "realtime": false
+    },
+    {
+      "line": "1",
+      "destination": "Auwiesen",
+      "time": "2026-12-14T16:26:00+01:00",
+      "kind": "bus",
+      "realtime": false
+    },
+    {
+      "line": "2",
+      "destination": "solarCity",
+      "time": "2026-12-14T16:31:00+01:00",
+      "kind": "bus",
+      "realtime": false
+    }
+  ],
+  "status": "ok"
 }
