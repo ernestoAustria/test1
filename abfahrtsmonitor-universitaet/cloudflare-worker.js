@@ -1,10 +1,12 @@
 // Cloudflare Worker: LINZ AG JKU Universität live departures
 const API = "https://www.linzag.at/static/";
-const ORIGIN = "https://ernestoAustria.github.io";
+const ORIGIN = "*";
 const headers = {
   "content-type": "application/json; charset=utf-8",
   "access-control-allow-origin": ORIGIN,
   "access-control-allow-methods": "GET, OPTIONS",
+  "access-control-allow-headers": "Content-Type, Accept",
+  "access-control-max-age": "86400",
   "cache-control": "public, max-age=20"
 };
 async function efa(path, params) {
