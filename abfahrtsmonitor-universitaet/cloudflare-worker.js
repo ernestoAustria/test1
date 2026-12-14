@@ -33,14 +33,15 @@ export default {
   async fetch(request) {
     if (request.method === "OPTIONS") return new Response(null,{status:204,headers});
     if (request.method !== "GET") return new Response("Method not allowed",{status:405,headers});
+    const is27=new URL(request.url).searchParams.get("stop")==="27";
     const output={status:"error",source:"LINZ AG EFA",updated_at:new Date().toISOString(),stop:"Universität",departures:[]};
     try {
       const common={locationServerActive:1,stateless:1,outputFormat:"JSON"};
-      const search=await efa("XML_STOPFINDER_REQUEST",{...common,type_sf:"any",name_sf:"Universität",anyObjFilter_sf:2});
+      const search=await efa("XML_STOPFINDER_REQUEST",{...common,type_sf:"any",name_sf:is27?"Lüfteneggerstraße":"Universität",anyObjFilter_sf:2});
       const points=asArray(search?.stopFinder?.points);
-      const stops=points.filter(p=>/universit|jku/i.test(p.name||"") && /linz|jku/i.test(p.name||""));
+      const stops=points.filter(p=>is27?/lüftenegger|lueftenegger/i.test(p.name||""):/universit|jku/i.test(p.name||"") && /linz|jku/i.test(p.name||""));
       if (!stops.length) throw Error("Haltestelle Universität nicht gefunden");
-      output.stop="Linz/Donau, JKU | Universität";
+      output.stop=is27?"Linz, Lüfteneggerstraße":"Linz/Donau, JKU | Universität";
       // Regionalbussteige liegen neben der Straßenbahn-Endhaltestelle und
       // können im EFA-System eigene Haltestellen-IDs besitzen.
       const ids=[...new Set(stops.map(p=>p.ref?.id||p.id).filter(Boolean))].slice(0,10);
@@ -55,6 +56,7 @@ export default {
           if (!time) continue;
           const number=String(line.number||"");
           const destination=line.direction||"";
+          if(is27&&(number!=="27"||!/taubenmarkt/i.test(destination)))continue;
           const key=number+"|"+destination+"|"+time;
           if(seen.has(key))continue;
           seen.add(key);
@@ -68,7 +70,7 @@ export default {
       output.departures.sort((a,b)=>a.time.localeCompare(b.time));
       output.regional_bus_lines=["305","315"];
       output.regional_bus_found=output.departures.some(d=>["305","315"].includes(d.line));
-      if (!output.departures.length) throw Error("Keine Abfahrten in der LINZ-AG-Antwort");
+      if (!output.departures.length && !is27) throw Error("Keine Abfahrten in der LINZ-AG-Antwort");
       output.status="ok";
     } catch (e) { output.error=String(e?.message||e); }
     return new Response(JSON.stringify(output),{status:output.status==="ok"?200:502,headers});
