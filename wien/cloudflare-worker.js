@@ -11,12 +11,18 @@ const headers=arr=>arr[0].map(x=>norm(x).replace(/[^a-z0-9]/g,''));
 const objectRows=arr=>{const h=headers(arr);return arr.slice(1).map(row=>Object.fromEntries(h.map((k,i)=>[k,row[i]||''])))};
 const ss=objectRows(stops),ps=objectRows(platforms),hs=objectRows(points);
 const get=(o,...keys)=>{for(const k of keys)if(o[k]!==undefined)return o[k];return ''};
-const matched=ss.filter(o=>/theergasse|niederhofstrasse/.test(norm(get(o,'name','haltestellenname','haltestelle','bezeichnung'))));
-const selected=new Set(matched.map(o=>get(o,'haltestellenid','id')));
-let ids={theergasse:[],niederhofstrasse:[]};
-for(const p of ps){const sid=get(p,'fkhaltestellenid','haltestellenid');let stop=matched.find(s=>get(s,'haltestellenid','id')===sid);let name=stop?get(stop,'name','haltestellenname','haltestelle','bezeichnung'):get(p,'name','haltestellenname');let key=/theergasse/.test(norm(name))?'theergasse':/niederhofstrasse/.test(norm(name))?'niederhofstrasse':null;if(!key)continue;let rbl=get(p,'rblnummer','rbl');if(rbl&&/^\d+$/.test(rbl))ids[key].push(rbl)}
-for(const p of hs){let name=get(p,'name','haltepunktename','haltestellenname');let key=/theergasse/.test(norm(name))?'theergasse':/niederhofstrasse/.test(norm(name))?'niederhofstrasse':null;if(!key)continue;let rbl=get(p,'rblnummer','rbl','stopid');if(rbl&&/^\d+$/.test(rbl))ids[key].push(rbl)}
-for(const k of Object.keys(ids))ids[k]=[...new Set(ids[k])];
-cache={ids,at:Date.now(),headers:{stops:headers(stops),platforms:headers(platforms),points:headers(points)},matches:matched.length};return cache}
+const names={theergasse:/theergasse/,niederhofstrasse:/niederhofstrasse/};
+let ids={theergasse:[],niederhofstrasse:[]},foundNames={theergasse:[],niederhofstrasse:[]};
+for(const [key,re] of Object.entries(names)){
+ const matchedPoints=hs.filter(p=>re.test(norm(get(p,'stoptext','name','haltestellenname'))));
+ const divaSet=new Set(matchedPoints.map(p=>get(p,'diva')).filter(Boolean));
+ const matchedStops=ss.filter(p=>re.test(norm(get(p,'platformtext','name','haltestellenname')))||divaSet.has(get(p,'diva')));
+ const stopIds=new Set(matchedPoints.map(p=>get(p,'stopid')).filter(Boolean));
+ for(const p of matchedPoints)foundNames[key].push({stoptext:get(p,'stoptext'),stopid:get(p,'stopid'),diva:get(p,'diva')});
+ for(const p of matchedStops)foundNames[key].push({platformtext:get(p,'platformtext'),diva:get(p,'diva')});
+ // Wiener Linien OGD: stopId in Haltepunkte CSV is the RBL ID for the realtime monitor.
+ ids[key]=[...new Set([...stopIds,...ps.filter(p=>stopIds.has(get(p,'stopid'))).map(p=>get(p,'stopid'))])].filter(x=>/^\d+$/.test(x));
+}
+cache={ids,at:Date.now(),headers:{stops:headers(stops),platforms:headers(platforms),points:headers(points)},matches:foundNames};return cache}
 export default{async fetch(request){try{let u=new URL(request.url);let which=u.searchParams.get('stop')||'theergasse';if(!['theergasse','niederhofstrasse'].includes(which))return new Response(JSON.stringify({status:'error',error:'Unbekannte Haltestelle'}),{status:400,headers:HEAD});let found=await lookup();if(u.searchParams.has('debug'))return new Response(JSON.stringify({status:'debug',...found}),{headers:HEAD});const ids=found.ids[which];if(!ids.length)throw Error('Keine verifizierte RBL-Haltepunktnummer für '+which+' in den Wiener-Linien-Stammdaten gefunden');const target=new URL(ROOT+'monitor');for(let id of ids)target.searchParams.append('stopId',id);const response=await fetch(target,{headers:{Accept:'application/json'}});if(!response.ok)throw Error('Wiener Linien API HTTP '+response.status);const json=await response.json();const departures=[];for(const m of json.data?.monitors||[])for(const l of m.lines||[]){const name=String(l.name||'');const towards=String(l.towards||'');if(which==='theergasse'&&!(name==='8A'&&/kuniglberg|küniglberg|orf/i.test(towards)))continue;if(which==='niederhofstrasse'&&!(name==='U6'&&/floridsdorf/i.test(towards)))continue;for(const d of l.departures?.departure||[]){const t=d.departureTime||{};departures.push({line:name,destination:towards,time:t.timeReal||t.timePlanned||null,realtime:!!t.timeReal,countdown:t.countdown,platform:m.locationStop?.properties?.attributes?.rbl||null})}}
 departures.sort((a,b)=>(a.countdown??999)-(b.countdown??999));return new Response(JSON.stringify({status:'ok',stop:which,updated:new Date().toISOString(),departures,platforms:ids.length}),{headers:HEAD})}catch(e){return new Response(JSON.stringify({status:'error',error:String(e.message||e)}),{status:502,headers:HEAD})}}};
