@@ -36,16 +36,17 @@ export default {
     const params=new URL(request.url).searchParams;
     const is27=params.get("stop")==="27";
     const isBG41=params.get("stop")==="bg41";
+    const isTurm=params.get("stop")==="turm";
     const debug=params.get("debug")==="1";
     const output={status:"error",source:"LINZ AG EFA",updated_at:new Date().toISOString(),stop:"Universität",departures:[]};
     try {
       const common={locationServerActive:1,stateless:1,outputFormat:"JSON"};
-      const search=await efa("XML_STOPFINDER_REQUEST",{...common,type_sf:"any",name_sf:isBG41?"Betriebsgebäude 41":is27?"Lüftenegger":"Universität",anyObjFilter_sf:2});
+      const search=await efa("XML_STOPFINDER_REQUEST",{...common,type_sf:"any",name_sf:isTurm?"Turmstraße":isBG41?"Betriebsgebäude 41":is27?"Lüftenegger":"Universität",anyObjFilter_sf:2});
       const points=asArray(search?.stopFinder?.points?.point || search?.stopFinder?.points);
-      const stops=points.filter(p=>isBG41?/betriebsgebäude\s*41|betriebsgebaude\s*41|bg\s*41/i.test(p.name||""):is27?/lüftenegger|lueftenegger/i.test(p.name||""):/universit|jku/i.test(p.name||"") && /linz|jku/i.test(p.name||""));
-      if((is27||isBG41)&&debug)return new Response(JSON.stringify({status:"debug",rawStopFinder:search?.stopFinder,rawKeys:Object.keys(search||{}),points:points.map(p=>({name:p.name,id:p.ref?.id||p.id,ref:p.ref})),matched:stops.map(p=>({name:p.name,id:p.ref?.id||p.id}))}),{headers});
-      if (!stops.length) throw Error(isBG41?"Haltestelle Betriebsgebäude 41 nicht gefunden":is27?"Haltestelle Lüfteneggerstraße nicht gefunden":"Haltestelle Universität nicht gefunden");
-      output.stop=isBG41?"Linz, Betriebsgebäude 41 · 25 → Oed":is27?"Linz, Lüfteneggerstraße · 27 → Chemiepark / 26 → Stadion":"Linz/Donau, JKU | Universität";
+      const stops=points.filter(p=>isTurm?/turmstra(?:ß|ss)e/i.test(p.name||""):isBG41?/betriebsgebäude\s*41|betriebsgebaude\s*41|bg\s*41/i.test(p.name||""):is27?/lüftenegger|lueftenegger/i.test(p.name||""):/universit|jku/i.test(p.name||"") && /linz|jku/i.test(p.name||""));
+      if((is27||isBG41||isTurm)&&debug)return new Response(JSON.stringify({status:"debug",rawStopFinder:search?.stopFinder,rawKeys:Object.keys(search||{}),points:points.map(p=>({name:p.name,id:p.ref?.id||p.id,ref:p.ref})),matched:stops.map(p=>({name:p.name,id:p.ref?.id||p.id}))}),{headers});
+      if (!stops.length) throw Error(isTurm?"Haltestelle Turmstraße nicht gefunden":isBG41?"Haltestelle Betriebsgebäude 41 nicht gefunden":is27?"Haltestelle Lüfteneggerstraße nicht gefunden":"Haltestelle Universität nicht gefunden");
+      output.stop=isTurm?"Linz, Turmstraße · Straßenbahn 1 und 2":isBG41?"Linz, Betriebsgebäude 41 · 25 → Oed":is27?"Linz, Lüfteneggerstraße · 27 → Chemiepark / 26 → Stadion":"Linz/Donau, JKU | Universität";
       // Regionalbussteige liegen neben der Straßenbahn-Endhaltestelle und
       // können im EFA-System eigene Haltestellen-IDs besitzen.
       const ids=[...new Set([...(isBG41?["60500320"]:[]),...(is27?["60502230"]:[]),...stops.map(p=>p.ref?.id||p.id)].filter(Boolean))].slice(0,10);
@@ -62,6 +63,7 @@ export default {
           const destination=line.direction||"";
           if(is27&&!((number==="27"&&/chemiepark/i.test(destination))||(number==="26"&&/stadion/i.test(destination))))continue;
           if(isBG41&&(number!=="25"||!/oed|öd/i.test(destination)))continue;
+          if(isTurm&&!["1","2"].includes(number))continue;
           const key=number+"|"+destination+"|"+time;
           if(seen.has(key))continue;
           seen.add(key);
@@ -75,7 +77,7 @@ export default {
       output.departures.sort((a,b)=>a.time.localeCompare(b.time));
       output.regional_bus_lines=["305","315"];
       output.regional_bus_found=output.departures.some(d=>["305","315"].includes(d.line));
-      if (!output.departures.length && !is27 && !isBG41) throw Error("Keine Abfahrten in der LINZ-AG-Antwort");
+      if (!output.departures.length && !is27 && !isBG41 && !isTurm) throw Error("Keine Abfahrten in der LINZ-AG-Antwort");
       output.status="ok";
     } catch (e) { output.error=String(e?.message||e); }
     return new Response(JSON.stringify(output),{status:output.status==="ok"?200:502,headers});
