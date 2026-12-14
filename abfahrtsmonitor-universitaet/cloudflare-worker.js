@@ -42,7 +42,7 @@ export default {
       const search=await efa("XML_STOPFINDER_REQUEST",{...common,type_sf:"any",name_sf:is27?"Lüftenegger":"Universität",anyObjFilter_sf:2});
       const points=asArray(search?.stopFinder?.points || search?.stopFinder).flatMap(p=>p?.points?asArray(p.points):[p]);
       const stops=points.filter(p=>is27?/lüftenegger|lueftenegger/i.test(p.name||""):/universit|jku/i.test(p.name||"") && /linz|jku/i.test(p.name||""));
-      if(is27&&debug)return new Response(JSON.stringify({status:"debug",points:points.map(p=>({name:p.name,id:p.ref?.id||p.id,ref:p.ref})),matched:stops.map(p=>({name:p.name,id:p.ref?.id||p.id}))}),{headers});
+      if(is27&&debug)return new Response(JSON.stringify({status:"debug",rawStopFinder:search?.stopFinder,rawKeys:Object.keys(search||{}),points:points.map(p=>({name:p.name,id:p.ref?.id||p.id,ref:p.ref})),matched:stops.map(p=>({name:p.name,id:p.ref?.id||p.id}))}),{headers});
       if (!stops.length) throw Error(is27?"Haltestelle Lüfteneggerstraße nicht gefunden":"Haltestelle Universität nicht gefunden");
       output.stop=is27?"Linz, Lüfteneggerstraße → Taubenmarkt":"Linz/Donau, JKU | Universität";
       // Regionalbussteige liegen neben der Straßenbahn-Endhaltestelle und
