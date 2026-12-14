@@ -48,7 +48,7 @@ export default {
       output.stop=isBG41?"Linz, Betriebsgebäude 41 · 25 → Oed":is27?"Linz, Lüfteneggerstraße · 27 → Chemiepark / 26 → Stadion":"Linz/Donau, JKU | Universität";
       // Regionalbussteige liegen neben der Straßenbahn-Endhaltestelle und
       // können im EFA-System eigene Haltestellen-IDs besitzen.
-      const ids=[...new Set([...(is27?["60502230"]:[]),...stops.map(p=>p.ref?.id||p.id)].filter(Boolean))].slice(0,10);
+      const ids=[...new Set([...(isBG41?["60500320"]:[]),...(is27?["60502230"]:[]),...stops.map(p=>p.ref?.id||p.id)].filter(Boolean))].slice(0,10);
       if (!ids.length) throw Error("Haltestellen-ID fehlt");
       const results=await Promise.allSettled(ids.map(id=>efa("XML_DM_REQUEST",{...common,type_dm:"stopID",name_dm:id,itdDateTimeDepArr:"dep",mode:"direct",useRealtime:1,useProxFootSearch:0,limit:70})));
       const seen=new Set();
