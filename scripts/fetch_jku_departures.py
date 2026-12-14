@@ -28,7 +28,7 @@ try:
   try:
    stamp=datetime.datetime(int(dt["year"]),int(dt["month"]),int(dt["day"]),int(dt["hour"]),int(dt["minute"]),tzinfo=datetime.timezone(datetime.timedelta(hours=1 if int(dt["month"]) in (11,12,1,2) else 2))).isoformat()
   except (KeyError,ValueError,TypeError):continue
-  out["departures"].append({"line":str(line.get("number","")),"destination":line.get("direction",""),"time":stamp,"kind":"tram" if str(line.get("motType","")) in ("0","1") and str(line.get("number","")) in ("1","2","3","4") else "bus","realtime":bool(d.get("realDateTime"))})
+  out["departures"].append({"line":str(line.get("number","")),"destination":line.get("direction",""),"time":stamp,"kind":"tram" if str(line.get("number","")) in ("1","2","3","4") else "bus","realtime":bool(d.get("realDateTime"))})
  if not out["departures"]:raise RuntimeError("Keine Abfahrten in der EFA-Antwort")
  out["status"]="ok"
 except Exception as exc:
