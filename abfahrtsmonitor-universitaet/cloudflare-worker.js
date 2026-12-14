@@ -36,25 +36,36 @@ export default {
       const common={locationServerActive:1,stateless:1,outputFormat:"JSON"};
       const search=await efa("XML_STOPFINDER_REQUEST",{...common,type_sf:"any",name_sf:"Universität",anyObjFilter_sf:2});
       const points=asArray(search?.stopFinder?.points);
-      const stop=points.find(p=>/universit/i.test(p.name||"")&&/linz|jku/i.test(p.name||""))||points.find(p=>/universit/i.test(p.name||""));
-      if (!stop) throw Error("Haltestelle Universität nicht gefunden");
-      const id=stop.ref?.id||stop.id;
-      if (!id) throw Error("Haltestellen-ID fehlt");
-      output.stop=stop.name||output.stop;
-      const data=await efa("XML_DM_REQUEST",{...common,type_dm:"stopID",name_dm:id,itdDateTimeDepArr:"dep",mode:"direct",useRealtime:1,useProxFootSearch:0,limit:35});
-      for (const dep of asArray(data.departureList)) {
-        const line=dep.servingLine||{};
-        const time=efaDate(dep.realDateTime||dep.dateTime);
-        if (!time) continue;
-        const number=String(line.number||"");
-        output.departures.push({
-          line:number,
-          destination:line.direction||"",
-          time,
-          kind:["1","2","3","4"].includes(number)?"tram":"bus",
-          realtime:!!dep.realDateTime
-        });
+      const stops=points.filter(p=>/universit|jku/i.test(p.name||"") && /linz|jku/i.test(p.name||""));
+      if (!stops.length) throw Error("Haltestelle Universität nicht gefunden");
+      output.stop="Linz/Donau, JKU | Universität";
+      // Regionalbussteige liegen neben der Straßenbahn-Endhaltestelle und
+      // können im EFA-System eigene Haltestellen-IDs besitzen.
+      const ids=[...new Set(stops.map(p=>p.ref?.id||p.id).filter(Boolean))].slice(0,10);
+      if (!ids.length) throw Error("Haltestellen-ID fehlt");
+      const results=await Promise.allSettled(ids.map(id=>efa("XML_DM_REQUEST",{...common,type_dm:"stopID",name_dm:id,itdDateTimeDepArr:"dep",mode:"direct",useRealtime:1,useProxFootSearch:0,limit:70})));
+      const seen=new Set();
+      for (const result of results) {
+        if (result.status!=="fulfilled") continue;
+        for (const dep of asArray(result.value.departureList)) {
+          const line=dep.servingLine||{};
+          const time=efaDate(dep.realDateTime||dep.dateTime);
+          if (!time) continue;
+          const number=String(line.number||"");
+          const destination=line.direction||"";
+          const key=number+"|"+destination+"|"+time;
+          if(seen.has(key))continue;
+          seen.add(key);
+          output.departures.push({
+            line:number,destination,time,
+            kind:["1","2","3","4"].includes(number)?"tram":"bus",
+            realtime:!!dep.realDateTime
+          });
+        }
       }
+      output.departures.sort((a,b)=>a.time.localeCompare(b.time));
+      output.regional_bus_lines=["305","315"];
+      output.regional_bus_found=output.departures.some(d=>["305","315"].includes(d.line));
       if (!output.departures.length) throw Error("Keine Abfahrten in der LINZ-AG-Antwort");
       output.status="ok";
     } catch (e) { output.error=String(e?.message||e); }
