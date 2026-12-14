@@ -33,18 +33,21 @@ export default {
   async fetch(request) {
     if (request.method === "OPTIONS") return new Response(null,{status:204,headers});
     if (request.method !== "GET") return new Response("Method not allowed",{status:405,headers});
-    const is27=new URL(request.url).searchParams.get("stop")==="27";
+    const params=new URL(request.url).searchParams;
+    const is27=params.get("stop")==="27";
+    const debug=params.get("debug")==="1";
     const output={status:"error",source:"LINZ AG EFA",updated_at:new Date().toISOString(),stop:"Universität",departures:[]};
     try {
       const common={locationServerActive:1,stateless:1,outputFormat:"JSON"};
       const search=await efa("XML_STOPFINDER_REQUEST",{...common,type_sf:"any",name_sf:is27?"Lüftenegger":"Universität",anyObjFilter_sf:2});
       const points=asArray(search?.stopFinder?.points);
       const stops=points.filter(p=>is27?/lüftenegger|lueftenegger/i.test(p.name||""):/universit|jku/i.test(p.name||"") && /linz|jku/i.test(p.name||""));
+      if(is27&&debug)return new Response(JSON.stringify({status:"debug",points:points.map(p=>({name:p.name,id:p.ref?.id||p.id,ref:p.ref})),matched:stops.map(p=>({name:p.name,id:p.ref?.id||p.id}))}),{headers});
       if (!stops.length) throw Error(is27?"Haltestelle Lüfteneggerstraße nicht gefunden":"Haltestelle Universität nicht gefunden");
-      output.stop=is27?"Linz, Lüfteneggerstraße":"Linz/Donau, JKU | Universität";
+      output.stop=is27?"Linz, Lüfteneggerstraße → Taubenmarkt":"Linz/Donau, JKU | Universität";
       // Regionalbussteige liegen neben der Straßenbahn-Endhaltestelle und
       // können im EFA-System eigene Haltestellen-IDs besitzen.
-      const ids=[...new Set(stops.map(p=>p.ref?.id||p.id).filter(Boolean))].slice(0,10);
+      const ids=[...new Set([...stops.map(p=>p.ref?.id||p.id),...(is27?["at:44:41203:0:0"]:[])].filter(Boolean))].slice(0,10);
       if (!ids.length) throw Error("Haltestellen-ID fehlt");
       const results=await Promise.allSettled(ids.map(id=>efa("XML_DM_REQUEST",{...common,type_dm:"stopID",name_dm:id,itdDateTimeDepArr:"dep",mode:"direct",useRealtime:1,useProxFootSearch:0,limit:70})));
       const seen=new Set();
@@ -56,7 +59,7 @@ export default {
           if (!time) continue;
           const number=String(line.number||"");
           const destination=line.direction||"";
-          if(is27&&(number!=="27"||!/chemiepark|hauptbahnhof|froschberg/i.test(destination)))continue;
+          if(is27&&(number!=="27"||/chemiepark/i.test(destination)))continue;
           const key=number+"|"+destination+"|"+time;
           if(seen.has(key))continue;
           seen.add(key);
